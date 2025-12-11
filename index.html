@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hastalar Uygulaması</title>
+
+<style>
+body{font-family:sans-serif;padding:20px;max-width:600px;margin:auto;}
+input,textarea,select{width:100%;margin:6px 0;padding:10px;font-size:16px;}
+.card{border:1px solid #ccc;border-radius:10px;padding:12px;margin:10px 0;background:#fafafa;}
+button{padding:10px 14px;margin:5px 0;font-size:16px;cursor:pointer;border-radius:8px;}
+</style>
+</head>
+<body>
+
+<h2>Hasta Kayıt</h2>
+
+<div>
+  <input id="ad" placeholder="Ad Soyad">
+  <input id="tc" placeholder="TC">
+  <input id="hyp" placeholder="HYP Tarihi">
+
+  <select id="kategori" onchange="altKategoriKontrol()">
+    <option value="">Kategori Seç</option>
+    <option>Hipertansiyon</option>
+    <option>DM</option>
+    <option>KVR</option>
+    <option>Obezite</option>
+    <option>Yaşlı İzlem</option>
+    <option>KAH İzlem</option>
+    <option>İnme İzlem</option>
+    <option>KBH İzlem</option>
+    <option>KOAH İzlem</option>
+    <option>Astım İzlem</option>
+  </select>
+
+  <select id="altkategori" style="display:none;">
+    <option value="">Alt Kategori</option>
+    <option>Tarama</option>
+    <option>İzlem</option>
+  </select>
+
+  <textarea id="not" placeholder="Notlar"></textarea>
+  <button onclick="ekle()">Kaydet</button>
+</div>
+
+<h2>Kayıtlar</h2>
+<div id="liste"></div>
+
+<script>
+let db = JSON.parse(localStorage.getItem("hastalar") || "[]");
+
+function altKategoriKontrol(){
+  const ana = kategori.value;
+  const alt = document.getElementById("altkategori");
+
+  const altGerekenler = ["Hipertansiyon","DM","KVR","Obezite"];
+
+  if (altGerekenler.includes(ana)){
+    alt.style.display="block";
+  } else {
+    alt.style.display="none";
+    alt.value="";
+  }
+}
+
+function ekle(){
+  db.push({
+    ad: ad.value,
+    tc: tc.value,
+    hyp: hyp.value,
+    kategori: kategori.value,
+    altkategori: altkategori.value,
+    not: not.value
+  });
+  localStorage.setItem("hastalar", JSON.stringify(db));
+
+  ad.value = tc.value = hyp.value = not.value = "";
+  kategori.value = "";
+  altkategori.value = "";
+  altKategoriKontrol();
+
+  listele();
+}
+
+function listele(){
+  liste.innerHTML="";
+  db.forEach((h,i)=>{
+    liste.innerHTML += `
+      <div class="card">
+        <b>${h.ad}</b><br>
+        TC: ${h.tc}<br>
+        HYP: ${h.hyp}<br>
+        Kategori: ${h.kategori}<br>
+        ${h.altkategori ? "Alt: " + h.altkategori + "<br>" : ""}
+        Not: ${h.not}<br>
+        <button onclick="sil(${i})">Sil</button>
+      </div>
+    `;
+  });
+}
+
+function sil(i){
+  db.splice(i,1);
+  localStorage.setItem("hastalar",JSON.stringify(db));
+  listele();
+}
+
+listele();
+</script>
+
+</body>
+</html>
